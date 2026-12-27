@@ -5,9 +5,11 @@
 **Upstream project:** [Darkatek7/ps5-blu-point-autoloader](https://github.com/Darkatek7/ps5-blu-point-autoloader)
 at commit [`2795fac91d06c04560c8ccb3f3103e37db857153`](https://github.com/Darkatek7/ps5-blu-point-autoloader/commit/2795fac91d06c04560c8ccb3f3103e37db857153) (2026-12-27).
 
-This file covers **third-party** components redistributed by BluDroid. It does not
-change or relicense the original BluDroid application code, which remains
-© edikiuspy unless a license is declared separately.
+This file covers **third-party** components redistributed by BluDroid and does
+not change or relicense them. The original BluDroid application code is
+© 2026 Eduard (edikiuspy) and is licensed under the **MIT License** — see
+[`LICENSE`](LICENSE). Bundled third-party components remain under their own
+licenses as documented below.
 
 ## 1. Upstream project and its licensing
 

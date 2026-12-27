@@ -119,6 +119,15 @@ The [assets directory](app/src/main/assets/) accounts for about 15 MB of the deb
 
 ## License / Credits
 
+The BluDroid / PS5 Blu Autoloader **app code** (Java sources, resources, build
+scripts and original scripts in this repository) is licensed under the
+[MIT License](LICENSE) — Copyright (c) 2026 Eduard (edikiuspy). You may use,
+modify and redistribute it freely, provided the copyright and permission
+notice are included.
+
+Bundled third-party components are **not** covered by the app's MIT license;
+they remain under their respective licenses:
+
 BluDroid bundles third-party exploit code and binaries from
 [Darkatek7/ps5-blu-point-autoloader](https://github.com/Darkatek7/ps5-blu-point-autoloader)
 (no single root license; it includes GPL-3.0 components such as
