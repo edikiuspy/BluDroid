@@ -1,0 +1,18 @@
+<resources>
+    <color name="ui_background">#131416</color>
+    <color name="ui_surface">#1E2023</color>
+    <color name="ui_outline">#404145</color>
+    <color name="ui_field">#17181B</color>
+    <color name="ui_accent">#FF8756</color>
+    <color name="ui_on_accent">#30190D</color>
+    <color name="ui_foreground">#FFF6E7</color>
+    <color name="ui_muted">#BDBAB6</color>
+    <color name="ui_secondary">#37393D</color>
+    <color name="ui_hint">#969490</color>
+    <color name="ui_log_surface">#292C31</color>
+    <color name="ui_log_outline">@color/ui_outline</color>
+    <color name="ui_log_text">#D0CEC8</color>
+    <style name="DeviceTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

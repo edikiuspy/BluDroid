@@ -1,0 +1,13 @@
+<resources>
+    <style name="AppTheme" parent="@style/DeviceTheme">
+        <item name="android:windowBackground">@color/ui_background</item>
+        <item name="android:colorBackground">@color/ui_background</item>
+        <item name="android:statusBarColor">@color/ui_background</item>
+        <item name="android:navigationBarColor">@color/ui_background</item>
+        <item name="android:colorAccent">@color/ui_accent</item>
+        <item name="android:colorControlActivated">@color/ui_accent</item>
+        <item name="android:textColorPrimary">@color/ui_foreground</item>
+        <item name="android:textColorSecondary">@color/ui_muted</item>
+        <item name="android:textColorHint">@color/ui_hint</item>
+    </style>
+</resources>
