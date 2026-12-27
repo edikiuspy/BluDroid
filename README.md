@@ -117,6 +117,22 @@ The [assets directory](app/src/main/assets/) accounts for about 15 MB of the deb
 - `firmwares.txt` — firmware dropdown list (2.00–13.60 full support, 14.00
   DHCPv6-only).
 
+## License / Credits
+
+BluDroid bundles third-party exploit code and binaries from
+[Darkatek7/ps5-blu-point-autoloader](https://github.com/Darkatek7/ps5-blu-point-autoloader)
+(no single root license; it includes GPL-3.0 components such as
+`autoloader.elf` from [itsPLK/ps5-unified-autoloader](https://github.com/itsPLK/ps5-unified-autoloader)
+and `wobkot-elfldr.elf`, MIT `wobkot-kexp.bin` from
+[ufm42/kexp](https://github.com/ufm42/kexp), and the
+[Gl0ttis/ps5-blu-point](https://github.com/Gl0ttis/ps5-blu-point) chain), plus a
+Termux aarch64 Python 3.14 runtime (Python PSF, OpenSSL Apache-2.0, Readline and
+GDBM GPL-3.0, and other permissive libraries).
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full attribution,
+license details, source links for copyleft components, and upstream notices;
+copies of the GPL-3.0 and Apache-2.0 texts are in [licenses/](licenses/).
+
 ## Usage notes
 
 1. Connect the phone to the same LAN as the PS5, with router DHCPv6 disabled.
