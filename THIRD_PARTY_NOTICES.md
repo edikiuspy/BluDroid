@@ -1,9 +1,9 @@
 # Third-party notices and attribution
 
 **Project:** BluDroid / PS5 Blu Autoloader (`edikiuspy/Ps5BluAutoloader`)
-**Audit date:** 2026-12-27
+**Audit date:** 2026-12-28
 **Upstream project:** [Darkatek7/ps5-blu-point-autoloader](https://github.com/Darkatek7/ps5-blu-point-autoloader)
-at commit [`2795fac91d06c04560c8ccb3f3103e37db857153`](https://github.com/Darkatek7/ps5-blu-point-autoloader/commit/2795fac91d06c04560c8ccb3f3103e37db857153) (2026-12-27).
+at commit [`37be0d7e99408bc5031e41d605b0dd3111d5fcf5`](https://github.com/Darkatek7/ps5-blu-point-autoloader/commit/37be0d7e99408bc5031e41d605b0dd3111d5fcf5) (2026-12-27).
 
 This file covers **third-party** components redistributed by BluDroid and does
 not change or relicense them. The original BluDroid application code is
@@ -36,20 +36,22 @@ The upstream tree combines:
 
 ### 1.1 What BluDroid redistributes from upstream
 
-- **`app/src/main/assets/seed.bin`** — gzipped tar of the upstream exploit tree:
-  `blu_autoload.py`, `autoloader.elf`, `autoload.txt`, `README.md`,
-  `ps5-blu-point/{poc.py, exploit.py, offsets.py, kaslr_leak.py, rop.py,
-  vuln_test.py, README.md}`, `ps5-blu-point/chains/*`, `ps5-blu-point/external/*`
-  and `ps5-blu-point/tools/*`.
-  This bundled copy includes the 6.50 / PR #7 (`fix/6.50-relapse-offsets`)
-  changes authored against upstream by edikiuspy. (The upstream
-  `THIRD_PARTY_NOTICES.md` itself was **not** included in `seed.bin`; this file
-  provides that attribution.)
-- **`app/src/main/assets/compat/`** — overlay copies of the same bundled
+- **`app/src/main/assets/seed.bin`** — gzipped tar of the official upstream
+  `main` tree at commit `37be0d7e99408bc5031e41d605b0dd3111d5fcf5`, unpacked at
+  the archive root (`blu_autoload.py`, `autoloader.elf`, `autoload.txt`,
+  `README.md`, `THIRD_PARTY_NOTICES.md`, `CONFIRMED_FIRMWARES.md`, `tests/`,
+  `scripts/`, `.github/`, `ps5-blu-point/{poc.py, exploit.py, offsets.py,
+  kaslr_leak.py, rop.py, vuln_test.py, README.md}`, `ps5-blu-point/chains/*`,
+  `ps5-blu-point/external/*` and `ps5-blu-point/tools/*`).
+  This bundled copy is the unmodified upstream tree containing the merged
+  4.00–6.50 fixes (PR #4) and the 6.x `node_mutex` offset fix (PR #7,
+  `0x1A7F478`); it also includes upstream's own `THIRD_PARTY_NOTICES.md`.
+- **`app/src/main/assets/compat/`** — fallback overlay copies of the
   upstream-derived Python files (`blu_autoload.py`, `ps5-blu-point/exploit.py`,
   `kaslr_leak.py`, `offsets.py`, `rop.py`, `chains/relapse.py`,
   `relapse_offsets.py`, `relapse_stages.py`), identical to their counterparts in
-  `seed.bin`.
+  `seed.bin`. Applied by the updater only when targeting older/custom forks
+  that still lack the merged fixes.
 - **Release APK** — contains `seed.bin` and `compat/`, therefore redistributes
   the compiled binaries `autoloader.elf` (**GPL-3.0**) and
   `wobkot-elfldr.elf` (**GPL-3.0**), `wobkot-kexp.bin` (**MIT**) and the
@@ -125,7 +127,7 @@ corresponding projects listed below.
 
 ## Appendix A — upstream `THIRD_PARTY_NOTICES.md`
 
-Retrieved 2026-12-27 from
+Retrieved 2026-12-28 from
 <https://github.com/Darkatek7/ps5-blu-point-autoloader/blob/main/THIRD_PARTY_NOTICES.md>:
 
 > # Third-party notices and provenance
@@ -192,7 +194,7 @@ Retrieved 2026-12-27 from
 
 ## Appendix B — upstream README "Credits and license"
 
-Retrieved 2026-12-27 from
+Retrieved 2026-12-28 from
 <https://github.com/Darkatek7/ps5-blu-point-autoloader/blob/main/README.md>:
 
 > ## Credits and license

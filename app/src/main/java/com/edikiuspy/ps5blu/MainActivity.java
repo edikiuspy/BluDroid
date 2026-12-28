@@ -373,7 +373,7 @@ public class MainActivity extends Activity {
         updateCard.addView(updateRow);
 
         TextView updateNote = new TextView(this);
-        updateNote.setText("Downloads the repo tarball from GitHub into app storage. 6.50 compatibility fixes are applied automatically while upstream lacks them.");
+        updateNote.setText("Downloads the repo tarball from GitHub into app storage. 6.50 compatibility fixes are applied automatically only for older/custom forks that lack them.");
         updateNote.setTextColor(getColor(R.color.ui_muted));
         updateNote.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         updateCard.addView(updateNote);

@@ -100,11 +100,11 @@ final class RuntimeAssets {
             throw new IOException("Could not move bundled exploit into place");
         }
         Properties p = new Properties();
-        p.setProperty("source", "Bundled seed (PR #7 / 6.50 fixes)");
+        p.setProperty("source", "Bundled seed (upstream main 37be0d7e)");
         p.setProperty("repo", "bundled");
-        p.setProperty("ref", "fix/6.50-relapse-offsets");
-        p.setProperty("updated", "");
-        p.setProperty("compat", "yes");
+        p.setProperty("ref", "37be0d7e99408bc5031e41d605b0dd3111d5fcf5");
+        p.setProperty("updated", "2026-12-27");
+        p.setProperty("compat", "no");
         saveMeta(p);
     }
 
