@@ -373,7 +373,7 @@ public class MainActivity extends Activity {
         updateCard.addView(updateRow);
 
         TextView updateNote = new TextView(this);
-        updateNote.setText("Downloads the repo tarball from GitHub into app storage. 6.50 compatibility fixes are applied automatically only for older/custom forks that lack them.");
+        updateNote.setText("Downloads the official repo tarball from GitHub into app storage.");
         updateNote.setTextColor(getColor(R.color.ui_muted));
         updateNote.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         updateCard.addView(updateNote);
@@ -581,11 +581,9 @@ public class MainActivity extends Activity {
         String repo = p.getProperty("repo", "");
         String ref = p.getProperty("ref", "");
         String updated = p.getProperty("updated", "");
-        String compat = p.getProperty("compat", "");
         StringBuilder sb = new StringBuilder("Exploit source: ").append(source);
         if (!repo.isEmpty() && !"bundled".equals(repo)) sb.append(" · ").append(repo).append("@").append(ref);
         if (!updated.isEmpty()) sb.append(" · ").append(updated);
-        if ("yes".equals(compat)) sb.append(" · 6.50 fixes");
         sourceText.setText(sb.toString());
     }
 

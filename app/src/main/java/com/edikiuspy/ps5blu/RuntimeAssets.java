@@ -1,14 +1,12 @@
 package com.edikiuspy.ps5blu;
 
 import android.content.Context;
-import android.content.res.AssetManager;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -104,7 +102,6 @@ final class RuntimeAssets {
         p.setProperty("repo", "bundled");
         p.setProperty("ref", "37be0d7e99408bc5031e41d605b0dd3111d5fcf5");
         p.setProperty("updated", "2026-12-27");
-        p.setProperty("compat", "no");
         saveMeta(p);
     }
 
@@ -172,50 +169,4 @@ final class RuntimeAssets {
         });
     }
 
-    static void copyAssetTree(AssetManager assets, String assetPath, File destDir) throws IOException {
-        String[] list = assets.list(assetPath);
-        if (list == null || list.length == 0) {
-            File out = new File(destDir, new File(assetPath).getName());
-            copyAssetFile(assets, assetPath, out);
-            return;
-        }
-        destDir.mkdirs();
-        for (String child : list) {
-            String childPath = assetPath + "/" + child;
-            String[] sub = assets.list(childPath);
-            File childDest = new File(destDir, child);
-            if (sub != null && sub.length > 0) {
-                copyAssetTree(assets, childPath, childDest);
-            } else {
-                try {
-                    copyAssetFile(assets, childPath, childDest);
-                } catch (IOException e) {
-                    // Empty asset directory: create it.
-                    childDest.mkdirs();
-                }
-            }
-        }
-    }
-
-    private static void copyAssetFile(AssetManager assets, String assetPath, File out) throws IOException {
-        File parent = out.getParentFile();
-        if (parent != null) parent.mkdirs();
-        try (InputStream in = assets.open(assetPath);
-             OutputStream os = new FileOutputStream(out)) {
-            byte[] buf = new byte[65536];
-            int n;
-            while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
-        }
-        out.setReadable(true, false);
-    }
-
-    static String readText(File f) throws IOException {
-        return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
-    }
-
-    static void writeText(File f, String text) throws IOException {
-        File parent = f.getParentFile();
-        if (parent != null) parent.mkdirs();
-        Files.write(f.toPath(), text.getBytes(StandardCharsets.UTF_8));
-    }
 }

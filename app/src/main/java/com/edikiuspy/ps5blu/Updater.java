@@ -2,7 +2,6 @@ package com.edikiuspy.ps5blu;
 
 import android.content.Context;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -11,12 +10,10 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Properties;
-import java.util.concurrent.TimeUnit;
 
 final class Updater {
     interface Listener {
@@ -25,17 +22,7 @@ final class Updater {
 
     private Updater() {}
 
-    static final class UpdateResult {
-        final Properties meta;
-        final boolean compatApplied;
-
-        UpdateResult(Properties meta, boolean compatApplied) {
-            this.meta = meta;
-            this.compatApplied = compatApplied;
-        }
-    }
-
-    static UpdateResult update(Context ctx, RuntimeAssets ra, String repo, String ref, Listener listener)
+    static Properties update(Context ctx, RuntimeAssets ra, String repo, String ref, Listener listener)
             throws Exception {
         repo = repo == null ? "" : repo.trim();
         ref = ref == null ? "" : ref.trim();
@@ -70,49 +57,6 @@ final class Updater {
             throw new IOException("Downloaded archive does not look like ps5-blu-point-autoloader");
         }
 
-        boolean compatApplied = false;
-        Boolean upstreamHasAio = pythonCheck(ra, staging,
-                "import sys; sys.path.insert(0, 'ps5-blu-point'); "
-                        + "import offsets; "
-                        + "print('YES' if 'aio_submit_read' in offsets.LK_WRAPPERS.get('6.50', {}) else 'NO')");
-        if (upstreamHasAio == null) {
-            // Python in app storage cannot be exec'd by some Android 10+ apps
-            // (W^X SELinux); fall back to checking the PR #4 marker flags.
-            String autoloadText = RuntimeAssets.readText(new File(staging, "blu_autoload.py"));
-            upstreamHasAio = autoloadText.contains("--kaslr-settle-us")
-                    && autoloadText.contains("--payload-delay");
-            listener.log("[update] Python check unavailable; text detection says 4.00-6.50 fixes "
-                    + (upstreamHasAio ? "present" : "missing"));
-        }
-        if (!upstreamHasAio) {
-            listener.log("[update] Upstream still lacks the 4.00-6.50 fixes; applying built-in compatibility patch");
-            RuntimeAssets.copyAssetTree(ctx.getAssets(), "compat", staging);
-            compatApplied = true;
-        } else {
-            listener.log("[update] Upstream already contains the 4.00-6.50 fixes");
-        }
-
-        File offsetsFile = new File(staging, "ps5-blu-point/chains/relapse_offsets.py");
-        String offsetsText = RuntimeAssets.readText(offsetsFile);
-        if (offsetsText.contains("node_mutex=0x00CF7290")) {
-            offsetsText = offsetsText.replace("node_mutex=0x00CF7290", "node_mutex=0x1A7F478");
-            RuntimeAssets.writeText(offsetsFile, offsetsText);
-            compatApplied = true;
-            listener.log("[update] Applied 6.x node_mutex fix (0x00CF7290 -> 0x1A7F478)");
-        }
-
-        Boolean mutexOk = pythonCheck(ra, staging,
-                "import sys; sys.path.insert(0, 'ps5-blu-point'); "
-                        + "from chains.relapse_offsets import RELAPSE_OFFSETS; "
-                        + "print(hex(RELAPSE_OFFSETS['6.50']['node_mutex']))");
-        if (mutexOk == null) {
-            listener.log("[update] Note: could not verify 6.50 offsets with Python");
-        } else if (mutexOk) {
-            listener.log("[update] Verified 6.50 node_mutex offset");
-        } else {
-            listener.log("[update] Warning: 6.50 node_mutex offset check returned unexpected value");
-        }
-
         RuntimeAssets.makeReadableTree(staging);
         File old = new File(ra.base, "app.old");
         TarGzExtractor.deleteTree(old);
@@ -131,11 +75,9 @@ final class Updater {
         meta.setProperty("repo", repo);
         meta.setProperty("ref", ref);
         meta.setProperty("updated", new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new Date()));
-        meta.setProperty("compat", compatApplied ? "yes" : "no");
         ra.saveMeta(meta);
-        listener.log("[update] Installed " + repo + " @ " + ref
-                + (compatApplied ? " (with 6.50 compatibility fixes)" : ""));
-        return new UpdateResult(meta, compatApplied);
+        listener.log("[update] Installed upstream " + repo + "@" + ref);
+        return meta;
     }
 
     static void restoreBundled(Context ctx, RuntimeAssets ra, Listener listener) throws Exception {
@@ -212,73 +154,5 @@ final class Updater {
             }
         }
         throw last != null ? last : new IOException("Download failed");
-    }
-
-    /** Runs a small Python snippet (via root if available, else as the app uid); null on failure. */
-    private static Boolean pythonCheck(RuntimeAssets ra, File cwd, String code) {
-        // Root avoids the Android 10+ W^X restriction on executing files from app storage.
-        String cmd = "cd " + RootShell.quote(cwd.getAbsolutePath())
-                + " && export LD_LIBRARY_PATH=" + RootShell.quote(ra.pythonLib())
-                + " PYTHONHOME=" + RootShell.quote(ra.pythonHome())
-                + " PYTHONDONTWRITEBYTECODE=1 PATH=/system/bin:/system/xbin:/product/bin"
-                + " TMPDIR=" + RootShell.quote(ra.tmp.getAbsolutePath())
-                + " && " + RootShell.quote(ra.pythonBin.getAbsolutePath())
-                + " -c " + RootShell.quote(code) + " 2>&1";
-        RootShell.Result rootResult = RootShell.run(cmd, 15000);
-        if (!rootResult.timedOut && rootResult.exitCode == 0) {
-            Boolean parsed = parsePythonCheck(code, rootResult.output);
-            if (parsed != null) return parsed;
-        }
-
-        Process p = null;
-        try {
-            ProcessBuilder pb = new ProcessBuilder(ra.pythonBin.getAbsolutePath(), "-c", code);
-            pb.directory(cwd);
-            pb.redirectErrorStream(true);
-            pb.environment().put("LD_LIBRARY_PATH", ra.pythonLib());
-            pb.environment().put("PYTHONHOME", ra.pythonHome());
-            pb.environment().put("PYTHONDONTWRITEBYTECODE", "1");
-            pb.environment().put("PATH", "/system/bin:/system/xbin");
-            pb.environment().put("TMPDIR", ra.tmp.getAbsolutePath());
-            p = pb.start();
-            final Process started = p;
-            ByteArrayOutputStream bos = new ByteArrayOutputStream();
-            Thread t = new Thread(() -> {
-                try (InputStream in = started.getInputStream()) {
-                    byte[] buf = new byte[4096];
-                    int n;
-                    while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
-                } catch (IOException ignored) {}
-            });
-            t.setDaemon(true);
-            t.start();
-            boolean finished = p.waitFor(15, TimeUnit.SECONDS);
-            if (!finished) {
-                p.destroyForcibly();
-                return null;
-            }
-            t.join(500);
-            if (p.exitValue() != 0) return null;
-            return parsePythonCheck(code, bos.toString(StandardCharsets.UTF_8.name()));
-        } catch (Exception e) {
-            return null;
-        } finally {
-            if (p != null) p.destroy();
-        }
-    }
-
-    private static Boolean parsePythonCheck(String code, String output) {
-        if (output == null) return null;
-        for (String line : output.split("\\r?\\n")) {
-            String trimmed = line.trim();
-            if (trimmed.equals("YES")) return Boolean.TRUE;
-            if (trimmed.equals("NO")) return Boolean.FALSE;
-        }
-        if (code.contains("hex(")) {
-            String lower = output.toLowerCase(Locale.US);
-            if (lower.contains("0x1a7f478")) return Boolean.TRUE;
-            if (lower.contains("0x")) return Boolean.FALSE;
-        }
-        return null;
     }
 }

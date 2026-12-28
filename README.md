@@ -15,15 +15,14 @@ The APK includes its own Python runtime. **No Termux installation or PC is requi
 
 - Bundles an **aarch64 Python 3.14 runtime** (Termux packages) and the
   official `ps5-blu-point` exploit tree from upstream `main`
-  (`37be0d7e`, including the merged PR #4 / PR #7 4.00–6.50 fixes and 6.50
-  `node_mutex` offset), extracted into app storage on first launch.
+  (`37be0d7e`), extracted into app storage on first launch.
 - Runs `blu_autoload.py` as root via `/system/bin/su -c`, passing
   `--target-ip`, `--firmware`, and optionally `--loop` / `-v`.
 - Auto-stops after `*** done: all payloads pushed ***` (or when the process
   exits).
 - In-app GitHub updater fetches the repository tarball from
-  `codeload.github.com`, validates it, and applies the bundled compatibility
-  overlay / offset patch only when the target branch or fork lacks the fixes.
+  `codeload.github.com`, validates it, and installs the official upstream
+  tree directly.
 
 </details>
 
@@ -67,23 +66,12 @@ The firmware selector is a clickable dropdown populated from
 
 ### In-app updater
 
-- **Update exploit** downloads the codeload tarball (`refs/heads/<ref>`, with
-  fallback to `refs/tags/<ref>` and raw commit refs), extracts it into app
+- **Update exploit** downloads the official upstream tarball from
+  `codeload.github.com` (branch, tag or commit ref), extracts it into app
   storage, and validates the expected files (`blu_autoload.py`,
   `ps5-blu-point/exploit.py`, `offsets.py`, `chains/relapse_offsets.py`).
-- Official upstream `main` now includes the 4.00–6.50 fixes (PR #4), the 6.x
-  `node_mutex` fix (PR #7), `--kaslr-settle-us` / `--payload-delay`, and
-  `--list-firmware`, so updating to `Darkatek7/ps5-blu-point-autoloader@main`
-  applies no compatibility patch.
-- For older or custom forks: if the downloaded `blu_autoload.py` lacks
-  `--kaslr-settle-us` / `--payload-delay`, the `compat/` overlay
-  (`compat/blu_autoload.py` and the fixed Python files) is applied
-  automatically.
-- If `chains/relapse_offsets.py` still has `node_mutex=0x00CF7290`, it is
-  patched to `0x1A7F478` (6.x `node_mutex` fix); this is a no-op on current
-  upstream `main`.
-- The 6.50 `node_mutex` offset is verified with the bundled Python runtime
-  (falling back gracefully when Python checks are unavailable).
+- The official upstream tree contains the full firmware support and offsets;
+  it is installed as-is with no local patch layer.
 - **Restore bundled** re-extracts `seed.bin` and returns to the shipped
   official upstream tree.
 - The updater updates **exploit files only**, not the APK itself.
@@ -122,8 +110,6 @@ The [assets directory](app/src/main/assets/) accounts for about 15 MB of the deb
   [`37be0d7e99408bc5031e41d605b0dd3111d5fcf5`](https://github.com/Darkatek7/ps5-blu-point-autoloader/commit/37be0d7e99408bc5031e41d605b0dd3111d5fcf5)
   (2026-12-27), including `THIRD_PARTY_NOTICES.md`, `CONFIRMED_FIRMWARES.md`,
   tests and scripts, unpacked at the archive root.
-- `compat/blu_autoload.py` — fallback overlay (with the matching fixed Python
-  files) for older/custom forks that still lack the 4.00–6.50 fixes.
 - `firmwares.txt` — firmware dropdown list (2.00–13.60 full support, 14.00
   DHCPv6-only).
 

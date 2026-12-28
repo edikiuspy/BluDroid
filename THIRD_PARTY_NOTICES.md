@@ -43,16 +43,9 @@ The upstream tree combines:
   `scripts/`, `.github/`, `ps5-blu-point/{poc.py, exploit.py, offsets.py,
   kaslr_leak.py, rop.py, vuln_test.py, README.md}`, `ps5-blu-point/chains/*`,
   `ps5-blu-point/external/*` and `ps5-blu-point/tools/*`).
-  This bundled copy is the unmodified upstream tree containing the merged
-  4.00–6.50 fixes (PR #4) and the 6.x `node_mutex` offset fix (PR #7,
-  `0x1A7F478`); it also includes upstream's own `THIRD_PARTY_NOTICES.md`.
-- **`app/src/main/assets/compat/`** — fallback overlay copies of the
-  upstream-derived Python files (`blu_autoload.py`, `ps5-blu-point/exploit.py`,
-  `kaslr_leak.py`, `offsets.py`, `rop.py`, `chains/relapse.py`,
-  `relapse_offsets.py`, `relapse_stages.py`), identical to their counterparts in
-  `seed.bin`. Applied by the updater only when targeting older/custom forks
-  that still lack the merged fixes.
-- **Release APK** — contains `seed.bin` and `compat/`, therefore redistributes
+  This bundled copy is the unmodified upstream tree and includes upstream's
+  own `THIRD_PARTY_NOTICES.md`.
+- **Release APK** — contains `seed.bin`, therefore redistributes
   the compiled binaries `autoloader.elf` (**GPL-3.0**) and
   `wobkot-elfldr.elf` (**GPL-3.0**), `wobkot-kexp.bin` (**MIT**) and the
   upstream Python/C files.
